@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: civicvision-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: civicvision
+      POSTGRES_PASSWORD: civicvision_password
+      POSTGRES_DB: civicvision
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: civicvision-backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      APP_ENV: production
+      SECRET_KEY: ${SECRET_KEY:-change-me-for-production}
+      DATABASE_URL: postgresql+psycopg://civicvision:civicvision_password@db:5432/civicvision
+      STORAGE_DIR: /app/storage
+      YOLO_MODEL_PATH: /app/ml/models/civic_yolo.pt
+      CORS_ORIGINS: http://localhost:5173,http://localhost:80
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./storage:/app/storage
+      - ./ml:/app/ml
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: civicvision-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:

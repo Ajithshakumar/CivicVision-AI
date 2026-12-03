@@ -1,0 +1,16 @@
+path: ../datasets/civic_yolo
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: pothole
+  1: road_crack
+  2: damaged_road_surface
+  3: broken_streetlight
+  4: overflowing_garbage_bin
+  5: garbage_accumulation
+  6: open_or_damaged_manhole
+  7: blocked_drainage
+  8: waterlogging
+  9: damaged_road_sign
